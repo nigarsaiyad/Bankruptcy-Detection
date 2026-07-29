@@ -2,11 +2,80 @@ import streamlit as st
 import joblib
 import numpy as np
 
+# Custom Styling
+st.markdown("""
+<style>
+
+body {
+    background-color: #f5f7fb;
+}
+
+/* Main title */
+h1 {
+    color: #0B3D91;
+    text-align: center;
+    font-size: 42px;
+    font-weight: bold;
+}
+
+/* Subtitle */
+p {
+    font-size: 18px;
+}
+
+/* Button styling */
+.stButton > button {
+    width: 100%;
+    background-color: #0B3D91;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 12px;
+    height: 3em;
+}
+
+.stButton > button:hover {
+    background-color: #1565C0;
+    color: white;
+}
+
+
+/* Metric box */
+[data-testid="stMetric"] {
+    background-color: #E3F2FD;
+    border-radius: 15px;
+    padding: 15px;
+}
+
+
+/* Select boxes */
+div[data-baseweb="select"] {
+    background-color: #FFFFFF;
+    border-radius: 10px;
+}
+
+
+/* Success message */
+.stSuccess {
+    background-color: #DFF6DD;
+    border-radius: 10px;
+}
+
+
+/* Error message */
+.stError {
+    background-color: #FFE0E0;
+    border-radius: 10px;
+}
+
+
+</style>
+""", unsafe_allow_html=True)
+
 # Load model and scaler
 model = joblib.load("logistic_model.pkl")
 scaler = joblib.load("scaler.pkl")
 
-st.title("🏦 Bankruptcy Prediction System")
 
 st.write("Enter the company's risk factors below.")
 
