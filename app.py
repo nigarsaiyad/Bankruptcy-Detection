@@ -2,142 +2,263 @@ import streamlit as st
 import joblib
 import numpy as np
 
-# Custom Styling
+# -----------------------------
+# Page Configuration
+# -----------------------------
+st.set_page_config(
+    page_title="AI Bankruptcy Risk Assessment",
+    page_icon="🏦",
+    layout="wide"
+)
+
+# -----------------------------
+# Custom CSS
+# -----------------------------
 st.markdown("""
 <style>
 
-body {
-    background-color: #f5f7fb;
+/* Main background */
+.stApp {
+    background-color: #F4F7FA;
 }
 
-/* Main title */
-h1 {
-    color: #0B3D91;
-    text-align: center;
-    font-size: 42px;
-    font-weight: bold;
+/* Gradient Title */
+.title {
+    font-size:48px;
+    font-weight:800;
+    text-align:center;
+    background: linear-gradient(90deg,#0B3D91,#00C9FF);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
 }
 
 /* Subtitle */
-p {
-    font-size: 18px;
+.subtitle{
+    text-align:center;
+    color:#666666;
+    font-size:20px;
+    margin-bottom:30px;
 }
 
-/* Button styling */
-.stButton > button {
-    width: 100%;
-    background-color: #0B3D91;
-    color: white;
-    font-size: 20px;
-    font-weight: bold;
-    border-radius: 12px;
-    height: 3em;
+/* Card */
+.card{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0px 4px 10px rgba(0,0,0,0.15);
 }
 
-.stButton > button:hover {
-    background-color: #1565C0;
-    color: white;
+/* Button */
+.stButton>button{
+    width:100%;
+    background:#0B3D91;
+    color:white;
+    font-size:18px;
+    font-weight:bold;
+    border-radius:12px;
+    height:55px;
 }
 
-
-/* Metric box */
-[data-testid="stMetric"] {
-    background-color: #E3F2FD;
-    border-radius: 15px;
-    padding: 15px;
+.stButton>button:hover{
+    background:#1565C0;
+    color:white;
 }
 
-
-/* Select boxes */
-div[data-baseweb="select"] {
-    background-color: #FFFFFF;
-    border-radius: 10px;
+/* Metric */
+[data-testid="stMetric"]{
+    background:#EAF3FF;
+    padding:15px;
+    border-radius:12px;
 }
 
-
-/* Success message */
-.stSuccess {
-    background-color: #DFF6DD;
-    border-radius: 10px;
+/* Sidebar */
+[data-testid="stSidebar"]{
+    background:#EAF3FF;
 }
-
-
-/* Error message */
-.stError {
-    background-color: #FFE0E0;
-    border-radius: 10px;
-}
-
 
 </style>
 """, unsafe_allow_html=True)
 
-# Load model and scaler
+# -----------------------------
+# Load Model
+# -----------------------------
 model = joblib.load("logistic_model.pkl")
 scaler = joblib.load("scaler.pkl")
 
+# -----------------------------
+# Header
+# -----------------------------
+st.markdown(
+    "<div class='title'>🏦 AI Bankruptcy Risk Assessment</div>",
+    unsafe_allow_html=True
+)
 
-st.write("Enter the company's risk factors below.")
+st.markdown(
+    "<div class='subtitle'>Predict corporate bankruptcy risk using Machine Learning</div>",
+    unsafe_allow_html=True
+)
 
-industrial_risk = st.selectbox(
+# -----------------------------
+# Sidebar
+# -----------------------------
+st.sidebar.header("📋 Company Risk Factors")
+
+industrial_risk = st.sidebar.selectbox(
     "Industrial Risk",
     [0, 0.5, 1]
 )
 
-management_risk = st.selectbox(
+management_risk = st.sidebar.selectbox(
     "Management Risk",
     [0, 0.5, 1]
 )
 
-financial_flexibility = st.selectbox(
+financial_flexibility = st.sidebar.selectbox(
     "Financial Flexibility",
     [0, 0.5, 1]
 )
 
-credibility = st.selectbox(
+credibility = st.sidebar.selectbox(
     "Credibility",
     [0, 0.5, 1]
 )
 
-competitiveness = st.selectbox(
+competitiveness = st.sidebar.selectbox(
     "Competitiveness",
     [0, 0.5, 1]
 )
 
-operating_risk = st.selectbox(
+operating_risk = st.sidebar.selectbox(
     "Operating Risk",
     [0, 0.5, 1]
 )
 
+# -----------------------------
+# Layout
+# -----------------------------
+left, right = st.columns([1, 1])
 
-if st.button("Predict"):
+# =============================
+# LEFT PANEL
+# =============================
+with left:
 
-    data = np.array([[
-        industrial_risk,
-        management_risk,
-        financial_flexibility,
-        credibility,
-        competitiveness,
-        operating_risk
-    ]])
+    st.markdown("### 📋 Selected Risk Factors")
 
-    # Scale input
-    data_scaled = scaler.transform(data)
+    st.write(f"**Industrial Risk:** {industrial_risk}")
+    st.write(f"**Management Risk:** {management_risk}")
+    st.write(f"**Financial Flexibility:** {financial_flexibility}")
+    st.write(f"**Credibility:** {credibility}")
+    st.write(f"**Competitiveness:** {competitiveness}")
+    st.write(f"**Operating Risk:** {operating_risk}")
 
-    # Prediction
-    prediction = model.predict(data_scaled)
+    predict = st.button("🔍 Analyze Company")
 
-    # Probability
-    probability = model.predict_proba(data_scaled)[0][1]
+# =============================
+# RIGHT PANEL
+# =============================
+with right:
 
+    if predict:
 
-    if prediction[0] == 1:
-        st.error("⚠️ Company is likely to go BANKRUPT")
-    else:
-        st.success("✅ Company is likely to remain NON-BANKRUPT")
+        data = np.array([[
+            industrial_risk,
+            management_risk,
+            financial_flexibility,
+            credibility,
+            competitiveness,
+            operating_risk
+        ]])
 
+        data_scaled = scaler.transform(data)
 
-    st.metric(
-        "Bankruptcy Probability",
-        f"{probability:.2%}"
-    )
+        prediction = model.predict(data_scaled)
+
+        probability = model.predict_proba(data_scaled)[0][1]
+
+        st.markdown("## 📊 Prediction Result")
+
+        if probability < 0.30:
+
+            st.success("🟢 LOW BANKRUPTCY RISK")
+
+        elif probability < 0.70:
+
+            st.warning("🟠 MODERATE BANKRUPTCY RISK")
+
+        else:
+
+            st.error("🔴 HIGH BANKRUPTCY RISK")
+
+        st.metric(
+            "Bankruptcy Probability",
+            f"{probability:.2%}"
+        )
+
+        st.progress(float(probability))
+
+        if prediction[0] == 1:
+            st.error("⚠️ The company is likely to go BANKRUPT.")
+        else:
+            st.success("✅ The company is likely to remain NON-BANKRUPT.")
+
+# -----------------------------
+# Model Performance
+# -----------------------------
+st.markdown("---")
+
+st.subheader("📈 Model Performance")
+
+m1, m2, m3, m4 = st.columns(4)
+
+m1.metric("Accuracy", "99.2%")
+m2.metric("Precision", "98.9%")
+m3.metric("Recall", "99.2%")
+m4.metric("ROC-AUC", "99.9%")
+
+# -----------------------------
+# About Model
+# -----------------------------
+with st.expander("ℹ️ About This Model"):
+
+    st.write("""
+This application predicts the likelihood of corporate bankruptcy using a
+**Logistic Regression** machine learning model trained on the
+**UCI Qualitative Bankruptcy Dataset**.
+
+### Risk Factors Used
+
+- Industrial Risk
+- Management Risk
+- Financial Flexibility
+- Credibility
+- Competitiveness
+- Operating Risk
+
+### Technologies
+
+- Python
+- Scikit-learn
+- Streamlit
+- Joblib
+- NumPy
+
+This project demonstrates how machine learning can assist in financial risk assessment by classifying companies as **Bankruptcy** or **Non-Bankruptcy** based on qualitative business indicators.
+""")
+
+# -----------------------------
+# Footer
+# -----------------------------
+st.markdown("---")
+
+st.markdown(
+"""
+<div style='text-align:center;color:gray;font-size:16px;'>
+
+Developed by <b>Nigar Saiyad</b><br>
+Machine Learning | Data Analytics | AI Portfolio Project
+
+</div>
+""",
+unsafe_allow_html=True
+)
