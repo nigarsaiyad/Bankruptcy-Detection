@@ -166,6 +166,7 @@ Run Streamlit:
 ```bash
 streamlit run app.py
 ```
+<img width="1898" height="970" alt="Screenshot (86)" src="https://github.com/user-attachments/assets/56502d4f-fc2e-42db-bcd0-e7dda74f6a9c" />
 
 ---
 
